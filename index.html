@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>null | video editing archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+:root{color-scheme:dark;--bg:#09090b;--panel:#111114;--line:#232328;--mut:#8a8a93;--fg:#f4f4f5}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.line{border-color:var(--line)}
+.panel{background:var(--panel);border:1px solid var(--line)}
+.inp{width:100%;background:#0c0c0f;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;color:var(--fg)}
+.inp:focus,button:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.lbl{font-size:11px;color:var(--mut);margin:10px 0 4px;display:block}
+.btn{border:1px solid var(--line);border-radius:6px;padding:7px 12px;font-size:13px;background:#0c0c0f}
+.btn:hover{border-color:#52525b}
+.btn-w{background:#fafafa;color:#09090b;border-color:#fafafa;font-weight:600}
+.btn-w:hover{background:#d4d4d8}
+.frame{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:8px}
+.frame iframe,.frame video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font:12px 'JetBrains Mono',monospace;text-align:center;padding:16px;background:repeating-linear-gradient(135deg,#0c0c0f 0 12px,#101014 12px 24px)}
+.card{transition:border-color .15s}.card:hover{border-color:#52525b}
+.tab{border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px;color:var(--mut)}
+.tab[aria-pressed=true]{background:#fafafa;color:#09090b;border-color:#fafafa}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 #4ade8088;animation:p 2s infinite}
+@keyframes p{70%{box-shadow:0 0 0 7px #4ade8000}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}html{scroll-behavior:auto}}
+.bdg{font:500 11px 'JetBrains Mono',monospace;padding:2px 7px;border-radius:4px;border:1px solid var(--line)}
+.t-feat{color:#86efac}.t-add{color:#93c5fd}.t-update{color:#fcd34d}.t-exp{color:#d8b4fe}
+#prog{position:fixed;top:0;left:0;height:2px;width:100%;background:#fafafa;transform-origin:0 50%;transform:scaleX(0);z-index:35}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+<!-- NAV -->
+<header class="fixed top-0 inset-x-0 z-30 border-b line bg-[#09090b]/90 backdrop-blur">
+  <div class="max-w-6xl mx-auto px-5 h-14 flex items-center gap-5">
+    <a href="#top" class="mono font-medium text-lg">null</a>
+    <button id="verBadge" class="bdg hover:border-zinc-500" title="Open commit log" data-act="log"></button>
+    <nav class="hidden md:flex gap-5 ml-4 text-sm text-zinc-400">
+      <a href="#work" class="hover:text-white">Work</a><a href="#changelog" data-act="log" class="hover:text-white">Changelog</a><a href="#stack" class="hover:text-white">Stack</a><a href="#contact" class="hover:text-white">Contact</a>
+    </nav>
+    <a href="#contact" class="btn btn-w ml-auto">Book an Edit</a>
+  </div>
+</header>
+
+<main id="top" class="max-w-6xl mx-auto px-5 pt-28">
+  <!-- HERO -->
+  <section class="pb-20">
+    <div class="inline-flex items-center gap-2 mono text-xs text-zinc-400 border line rounded-full px-3 py-1"><span class="dot"></span>Available for Projects</div>
+    <h1 class="mt-6 text-5xl sm:text-7xl font-extrabold tracking-tight leading-[1.02] max-w-3xl">Footage in.<br>Signal out.</h1>
+    <p class="mt-5 max-w-xl text-zinc-400">I'm null, a video editor. I cut kinetic type, promos, and stylized edits in Premiere Pro and After Effects, and every revision is logged in the open.</p>
+    <div class="mt-10 frame border line" id="reel"></div>
+    <p class="mono text-xs text-zinc-500 mt-2">showreel.mp4 &middot; 16:9</p>
+  </section>
+
+  <!-- WORK -->
+  <section id="work" class="pb-24">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <h2 class="text-2xl font-semibold">Selected work</h2>
+      <div id="tabs" class="flex flex-wrap gap-2"></div>
+    </div>
+    <div id="grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
+
+  <!-- CHANGELOG PREVIEW -->
+  <section id="changelog" class="pb-24">
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="text-2xl font-semibold">Changelog</h2>
+      <button class="btn mono" data-act="log">Open full commit log</button>
+    </div>
+    <div id="logPreview" class="panel rounded-lg divide-y divide-zinc-800"></div>
+  </section>
+
+  <!-- STACK -->
+  <section id="stack" class="pb-24">
+    <h2 class="text-2xl font-semibold mb-6">Capabilities and stack</h2>
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="panel rounded-lg p-6">
+        <h3 class="font-semibold">Premiere Pro</h3>
+        <p class="text-sm text-zinc-400 mt-2">Rough cut to final. Pacing, audio sync, color, and multi-version delivery for social and web.</p>
+        <p class="mono text-xs text-zinc-500 mt-4">cut / grade / mix / export</p>
+      </div>
+      <div class="panel rounded-lg p-6">
+        <h3 class="font-semibold">After Effects</h3>
+        <p class="text-sm text-zinc-400 mt-2">Kinetic typography, motion graphics, compositing, and stylized overlays that give an edit its identity.</p>
+        <p class="mono text-xs text-zinc-500 mt-4">type / comp / track / fx</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="pb-24">
+    <h2 class="text-2xl font-semibold mb-6">Contact</h2>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div>
+        <p class="text-zinc-400 max-w-sm">Tell me what you're making, the length, and your deadline. I'll reply with a quote and a timeline.</p>
+        <div class="mt-5 flex items-center gap-2 flex-wrap">
+          <span id="mail" class="mono text-sm border line rounded px-3 py-2"></span>
+          <button class="btn" data-act="copy">Copy email</button>
+        </div>
+        <div class="mt-5 flex gap-4 text-sm text-zinc-400">
+          <a id="lnTik" target="_blank" rel="noopener" class="underline hover:text-white">TikTok</a>
+          <a id="lnFiv" target="_blank" rel="noopener" class="underline hover:text-white">Fiverr</a>
+        </div>
+      </div>
+      <div id="inq" class="panel rounded-lg p-5">
+        <label class="lbl" style="margin-top:0">Name</label><input class="inp" name="n">
+        <label class="lbl">Your email</label><input class="inp" type="email" name="e">
+        <label class="lbl">Project type</label>
+        <select class="inp" name="t" id="inqCat"></select>
+        <label class="lbl">Details</label><textarea class="inp" name="m" rows="4"></textarea>
+        <button class="btn btn-w mt-4 w-full" type="button" data-act="sendInq">Send inquiry</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="border-t line">
+  <div class="max-w-6xl mx-auto px-5 py-6 flex items-center justify-between mono text-xs text-zinc-500">
+    <span>null <span id="footVer"></span></span>
+    <button data-act="console" class="hover:text-zinc-300" title="Ctrl+Shift+E">console</button>
+  </div>
+</footer>
+
+<!-- PROJECT MODAL -->
+<div id="modal" class="hidden fixed inset-0 z-40 bg-black/80 overflow-y-auto p-4" data-act="closeModal">
+  <div class="max-w-3xl mx-auto my-8 panel rounded-xl p-5" onclick="event.stopPropagation()">
+    <div class="flex justify-between items-start gap-4">
+      <div><h3 id="mTitle" class="text-xl font-semibold"></h3><p id="mMeta" class="mono text-xs text-zinc-500 mt-1"></p></div>
+      <button class="btn" data-act="closeModal" aria-label="Close">Close</button>
+    </div>
+    <div id="mCuts" class="flex gap-2 mt-4"></div>
+    <div class="frame mt-3 border line" id="mEmbed"></div>
+    <div id="mTags" class="flex flex-wrap gap-2 mt-4"></div>
+    <h4 class="text-sm font-semibold mt-5">Editorial breakdown</h4>
+    <p id="mNotes" class="text-sm text-zinc-400 mt-1 whitespace-pre-line"></p>
+    <p id="mCutNote" class="mono text-xs text-zinc-500 mt-4"></p>
+  </div>
+</div>
+
+<!-- COMMIT LOG DRAWER -->
+<aside id="drawer" class="fixed top-0 right-0 bottom-0 z-40 w-full max-w-md panel translate-x-full transition-transform duration-200 overflow-y-auto" style="border-width:0 0 0 1px">
+  <div class="sticky top-0 bg-[#111114] border-b line p-4 flex justify-between items-center">
+    <div><div class="font-semibold">Commit log</div><div id="drVer" class="mono text-xs text-zinc-500"></div></div>
+    <button class="btn" data-act="closeLog">Close</button>
+  </div>
+  <div id="logFull" class="p-4"></div>
+</aside>
+
+<!-- EDITOR CONSOLE -->
+<aside id="console" class="fixed top-0 left-0 bottom-0 z-50 w-full max-w-md panel -translate-x-full transition-transform duration-200 overflow-y-auto" style="border-width:0 1px 0 0">
+  <div class="sticky top-0 z-10 bg-[#111114] border-b line p-4 flex justify-between items-center">
+    <div><div class="font-semibold mono">editor console</div><div class="text-xs text-zinc-500">Edits save in this browser. Export JSON to publish.</div></div>
+    <div class="flex gap-2"><button class="btn" data-act="lock">Lock</button><button class="btn" data-act="console">Close</button></div>
+  </div>
+  <div class="p-4 text-sm">
+    <div class="panel rounded-lg p-3">
+      <div class="mono text-xs text-zinc-400">commit</div>
+      <label class="lbl">Message (blank = auto)</label><input id="cMsg" class="inp" placeholder="e.g. add: neon type reel">
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="lbl">Version bump</label><select id="cBump" class="inp"><option>patch</option><option>minor</option><option>major</option></select></div>
+        <div><label class="lbl">Badge</label><select id="cType" class="inp"><option>add</option><option>feat</option><option>update</option><option>exp</option></select></div>
+      </div>
+      <button class="btn mt-3 w-full" data-act="siteCommit">Log a site edit only</button>
+    </div>
+
+    <h4 class="font-semibold mt-6">Add category</h4>
+    <div class="flex gap-2 mt-2"><input id="catName" class="inp" placeholder="e.g. Music Video"><button class="btn btn-w" data-act="addCat">Add</button></div>
+
+    <h4 class="font-semibold mt-6">Add project</h4>
+    <div id="pForm">
+      <label class="lbl">Title</label><input name="title" class="inp">
+      <label class="lbl">Category</label><select name="cat" id="pCat" class="inp"></select>
+      <label class="lbl">Embed URL (YouTube, Vimeo, or .mp4)</label><input name="url" class="inp" placeholder="https://">
+      <label class="lbl">Software tags (comma separated)</label><input name="tags" class="inp" value="Premiere Pro, After Effects">
+      <label class="lbl">Breakdown notes</label><textarea name="notes" rows="3" class="inp"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="lbl">v1 link (optional)</label><input name="v1" class="inp"></div>
+        <div><label class="lbl">v2 link (optional)</label><input name="v2" class="inp"></div>
+      </div>
+      <button class="btn btn-w mt-3 w-full" type="button" data-act="addProject">Add project and commit</button>
+    </div>
+
+    <h4 class="font-semibold mt-6">Site settings</h4>
+    <label class="lbl">Showreel URL</label><input id="sReel" class="inp">
+    <label class="lbl">Contact email</label><input id="sMail" class="inp">
+    <button class="btn mt-3" data-act="saveSettings">Save settings and commit</button>
+
+    <h4 class="font-semibold mt-6">Projects</h4>
+    <div id="pList" class="mt-2 space-y-2"></div>
+
+    <h4 class="font-semibold mt-6">Data</h4>
+    <div class="flex flex-wrap gap-2 mt-2">
+      <button class="btn" data-act="export">Export JSON</button>
+      <button class="btn" data-act="import">Import JSON</button>
+      <button class="btn" data-act="reset">Reset to default</button>
+      <input type="file" id="file" accept="application/json" class="hidden">
+    </div>
+    <p class="text-xs text-zinc-500 mt-3">To publish: export, then paste the JSON into <span class="mono">SEED</span> in this file and re-upload. Visitors only ever see what is in the hosted file.</p>
+  </div>
+</aside>
+
+<!-- PASSCODE GATE -->
+<div id="gate" class="hidden fixed inset-0 z-[60] bg-black/85 grid place-items-center p-4">
+  <div id="gateForm" class="panel rounded-xl p-6 w-full max-w-sm">
+    <div class="font-semibold" id="gateT"></div>
+    <p class="text-xs text-zinc-500 mt-1" id="gateD"></p>
+    <input id="gatePw" type="password" class="inp mt-4" autocomplete="off" placeholder="Passphrase">
+    <p id="gateErr" class="text-xs text-red-400 mt-2 h-4"></p>
+    <div class="flex gap-2 mt-3"><button class="btn btn-w flex-1" type="button" data-act="gateOk">Continue</button><button type="button" class="btn" data-act="gateCancel">Cancel</button></div>
+  </div>
+</div>
+
+<div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] mono text-xs bg-zinc-100 text-zinc-900 rounded px-4 py-2"></div>
+
+<script>
+/* ===== DEFAULT DATA (paste exported JSON here to publish) ===== */
+const SEED = {
+  version: '1.0.0',
+  consoleHash: '',
+  profile: { email: 'hello@example.com', showreel: '', tiktok: 'https://www.tiktok.com/@nullsignal.editz', fiverr: 'https://www.fiverr.com/nulleditz' },
+  categories: ['Kinetic Typography', 'Commercial/Promo', 'Stylized Edits'],
+  projects: [
+    { id: 'p1', title: 'Neon Type: Kinetic Reel', cat: 'Kinetic Typography', url: '', v1: '', v2: '', tags: ['After Effects', 'Premiere Pro'], notes: 'Sample entry. Replace it from the Editor Console.\nBeat-synced type with a camera rig in After Effects.' },
+    { id: 'p2', title: 'Product Drop: 30s Promo', cat: 'Commercial/Promo', url: '', v1: '', v2: '', tags: ['Premiere Pro'], notes: 'Sample entry. Tight pacing, punch-ins on the beat, color matched across clips.' },
+    { id: 'p3', title: 'Phonk Hype Edit', cat: 'Stylized Edits', url: '', v1: '', v2: '', tags: ['After Effects', 'Premiere Pro'], notes: 'Sample entry. Glitch transitions, speed ramps, and a classified-file overlay look.' }
+  ],
+  commits: [{ v: '1.0.0', type: 'add', msg: 'initial release: site shell, 3 categories, sample projects', ts: '2026-12-08T00:00:00Z' }]
+};
+
+/* ===== STATE ===== */
+const KEY = 'null_portfolio_state';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cmp = (a, b) => { a = a.split('.').map(Number); b = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; };
+let state, base = SEED, cat = 'All', unlocked = false, openId = null;
+
+function load() {
+  try {
+    const l = JSON.parse(localStorage.getItem(KEY));
+    if (l && l.version && Array.isArray(l.projects) && cmp(l.version, base.version) >= 0) return l;
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(base));
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 2200); }
+const uid = () => 'p' + Date.now().toString(36);
+
+/* ===== EMBEDS ===== */
+function embed(u) {
+  if (!u) return '<div class="empty">No video linked yet.<br>Add an embed URL in the Editor Console.</div>';
+  let m;
+  if (m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/))
+    return `<iframe src="https://www.youtube-nocookie.com/embed/${m[1]}?rel=0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="Video"></iframe>`;
+  if (m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/))
+    return `<iframe src="https://player.vimeo.com/video/${m[1]}" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="Video"></iframe>`;
+  if (!/^https?:\/\//i.test(u)) return '<div class="empty">That link is not a valid http(s) URL.</div>';
+  if (/\.(mp4|webm|mov)(\?|$)/i.test(u)) return `<video src="${esc(u)}" controls playsinline></video>`;
+  return `<iframe src="${esc(u)}" allowfullscreen loading="lazy" title="Video"></iframe>`;
+}
+function thumb(p) {
+  const m = (p.url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
+  return m ? `<img src="https://img.youtube.com/vi/${m[1]}/hqdefault.jpg" alt="" class="absolute inset-0 w-full h-full object-cover opacity-80" loading="lazy" onerror="this.remove()">` : '';
+}
+
+/* ===== SCROLL FX ===== */
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
+function reveal(els) { els.forEach((el, i) => { if (!io) return; el.classList.add('rv'); el.style.transitionDelay = (i % 3) * 80 + 'ms'; io.observe(el); }); }
+function initFx() {
+  reveal($$('main section > *'));
+  const bar = $('#prog'), h = document.documentElement;
+  const tick = () => bar.style.transform = 'scaleX(' + (scrollY / ((h.scrollHeight - innerHeight) || 1)) + ')';
+  addEventListener('scroll', tick, { passive: true }); tick();
+}
+
+/* ===== RENDER ===== */
+function renderAll() {
+  const v = 'v' + state.version;
+  $('#verBadge').textContent = v; $('#footVer').textContent = v; $('#drVer').textContent = 'current ' + v;
+  $('#reel').innerHTML = embed(state.profile.showreel);
+  $('#tabs').innerHTML = ['All', ...state.categories].map(c => `<button class="tab" aria-pressed="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  const list = state.projects.filter(p => cat === 'All' || p.cat === cat);
+  $('#grid').innerHTML = list.length ? list.map(p => `
+    <button class="card panel rounded-lg text-left overflow-hidden" data-open="${esc(p.id)}">
+      <div class="relative aspect-video bg-[#0c0c0f] grid place-items-center">${thumb(p)}<span class="mono text-xs text-zinc-300 relative bg-black/60 rounded px-2 py-1">play</span></div>
+      <div class="p-4"><div class="mono text-xs text-zinc-500">${esc(p.cat)}</div>
+      <div class="font-medium mt-1">${esc(p.title)}</div>
+      <div class="flex flex-wrap gap-1.5 mt-3">${(p.tags || []).map(t => `<span class="bdg text-zinc-400">${esc(t)}</span>`).join('')}</div></div>
+    </button>`).join('') : '<p class="text-zinc-500 text-sm col-span-full">No projects in this category yet.</p>';
+  const row = c => `<div class="p-4 flex gap-3 items-start"><span class="bdg t-${esc(c.type)}">${esc(c.type)}</span><div class="min-w-0"><div class="text-sm">${esc(c.msg)}</div><div class="mono text-xs text-zinc-500 mt-1">v${esc(c.v)} &middot; ${new Date(c.ts).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</div></div></div>`;
+  $('#logPreview').innerHTML = state.commits.slice(0, 3).map(row).join('');
+  $('#logFull').innerHTML = `<div class="border-l line ml-1">${state.commits.map(c => `<div class="relative pl-5 pb-5"><span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-zinc-500"></span><div class="flex items-center gap-2"><span class="mono text-xs">v${esc(c.v)}</span><span class="bdg t-${esc(c.type)}">${esc(c.type)}</span></div><div class="text-sm mt-1">${esc(c.msg)}</div><div class="mono text-xs text-zinc-500 mt-1">${new Date(c.ts).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</div></div>`).join('')}</div>`;
+  $('#mail').textContent = state.profile.email;
+  $('#lnTik').href = state.profile.tiktok; $('#lnFiv').href = state.profile.fiverr;
+  const opts = state.categories.map(c => `<option>${esc(c)}</option>`).join('');
+  $('#inqCat').innerHTML = opts + '<option>Other</option>'; $('#pCat').innerHTML = opts;
+  $('#pList').innerHTML = state.projects.map(p => `<div class="flex justify-between items-center gap-2 border line rounded px-3 py-2"><span class="truncate">${esc(p.title)}</span><button class="btn" data-del="${esc(p.id)}">Delete</button></div>`).join('') || '<p class="text-xs text-zinc-500">No projects.</p>';
+  reveal($$('#grid > *'));
+  $('#sReel').value = state.profile.showreel; $('#sMail').value = state.profile.email;
+}
+
+/* ===== COMMITS ===== */
+function commit(fallbackMsg, type, bump) {
+  const [a, b, c] = state.version.split('.').map(Number);
+  bump = bump || $('#cBump').value; type = type || $('#cType').value;
+  state.version = bump === 'major' ? `${a + 1}.0.0` : bump === 'minor' ? `${a}.${b + 1}.0` : `${a}.${b}.${c + 1}`;
+  const msg = $('#cMsg').value.trim() || fallbackMsg;
+  state.commits.unshift({ v: state.version, type, msg, ts: new Date().toISOString() });
+  $('#cMsg').value = ''; save(); renderAll(); toast('Committed v' + state.version);
+}
+
+/* ===== MODAL ===== */
+function openProject(id) {
+  const p = state.projects.find(x => x.id === id); if (!p) return;
+  openId = id;
+  $('#mTitle').textContent = p.title; $('#mMeta').textContent = p.cat;
+  $('#mNotes').textContent = p.notes || 'No notes yet.';
+  $('#mTags').innerHTML = (p.tags || []).map(t => `<span class="bdg text-zinc-400">${esc(t)}</span>`).join('');
+  const cuts = [['v1', p.v1], ['v2', p.v2], ['Final', p.url]].filter(c => c[1]);
+  const show = k => {
+    const c = cuts.find(x => x[0] === k);
+    $('#mEmbed').innerHTML = embed(c ? c[1] : '');
+    $('#mCutNote').textContent = c ? 'Viewing cut: ' + c[0] : '';
+    $$('#mCuts button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cut === k));
+  };
+  $('#mCuts').innerHTML = cuts.length > 1 ? cuts.map(c => `<button class="tab" data-cut="${c[0]}">${c[0]}</button>`).join('') : '';
+  $$('#mCuts button').forEach(b => b.onclick = () => show(b.dataset.cut));
+  show(cuts.length ? cuts[cuts.length - 1][0] : '');
+  $('#modal').classList.remove('hidden');
+}
+function closeModal() { $('#modal').classList.add('hidden'); $('#mEmbed').innerHTML = ''; }
+
+/* ===== CONSOLE + PASSCODE ===== */
+async function sha(s) {
+  if (!window.crypto || !crypto.subtle) return 'x' + btoa(unescape(encodeURIComponent(s)));
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function toggleConsole(force) {
+  const c = $('#console'), open = force ?? c.classList.contains('-translate-x-full');
+  if (open && !unlocked) return gate();
+  c.classList.toggle('-translate-x-full', !open);
+}
+function gate() {
+  const first = !state.consoleHash;
+  $('#gateT').textContent = first ? 'Set a console passphrase' : 'Unlock editor console';
+  $('#gateD').textContent = first ? 'Use 8+ characters. It gets saved with your data and exports.' : 'Enter your passphrase.';
+  $('#gateErr').textContent = ''; $('#gatePw').value = '';
+  $('#gate').classList.remove('hidden'); $('#gatePw').focus();
+}
+async function gateSubmit() {
+  const v = $('#gatePw').value, h = await sha(v);
+  if (!state.consoleHash) {
+    if (v.length < 8) return $('#gateErr').textContent = 'Use at least 8 characters.';
+    state.consoleHash = h; save();
+  } else if (h !== state.consoleHash) return $('#gateErr').textContent = 'Wrong passphrase.';
+  unlocked = true; $('#gate').classList.add('hidden'); toggleConsole(true);
+}
+$('#gatePw').addEventListener('keydown', e => { if (e.key === 'Enter') gateSubmit(); });
+
+/* ===== ACTIONS ===== */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-cat],[data-open],[data-del]'); if (!t) return;
+  if (t.dataset.cat !== undefined) { cat = t.dataset.cat; return renderAll(); }
+  if (t.dataset.open) return openProject(t.dataset.open);
+  if (t.dataset.del) {
+    const p = state.projects.find(x => x.id === t.dataset.del);
+    if (p && confirm('Delete "' + p.title + '"?')) { state.projects = state.projects.filter(x => x !== p); commit('remove project: ' + p.title, 'update', 'patch'); }
+    return;
+  }
+  const a = t.dataset.act;
+  if (a === 'log') { e.preventDefault(); $('#drawer').classList.remove('translate-x-full'); }
+  else if (a === 'closeLog') $('#drawer').classList.add('translate-x-full');
+  else if (a === 'closeModal') closeModal();
+  else if (a === 'console') toggleConsole();
+  else if (a === 'gateOk') gateSubmit();
+  else if (a === 'addProject') addProject();
+  else if (a === 'sendInq') sendInq();
+  else if (a === 'gateCancel') $('#gate').classList.add('hidden');
+  else if (a === 'lock') { unlocked = false; toggleConsole(false); toast('Console locked'); }
+  else if (a === 'copy') {
+    const m = state.profile.email;
+    (navigator.clipboard ? navigator.clipboard.writeText(m) : Promise.reject()).then(() => toast('Email copied')).catch(() => { const r = document.createRange(); r.selectNodeContents($('#mail')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Press Ctrl+C to copy'); });
+  }
+  else if (a === 'addCat') {
+    const n = $('#catName').value.trim();
+    if (!n) return toast('Enter a category name');
+    if (state.categories.some(c => c.toLowerCase() === n.toLowerCase())) return toast('Category already exists');
+    state.categories.push(n); $('#catName').value = ''; commit('add category: ' + n);
+  }
+  else if (a === 'siteCommit') commit('site edit', $('#cType').value === 'add' ? 'update' : null);
+  else if (a === 'saveSettings') { state.profile.showreel = $('#sReel').value.trim(); state.profile.email = $('#sMail').value.trim() || state.profile.email; commit('update site settings', 'update'); }
+  else if (a === 'export') {
+    const u = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+    const l = document.createElement('a'); l.href = u; l.download = `null-portfolio-v${state.version}.json`; l.click(); URL.revokeObjectURL(u);
+  }
+  else if (a === 'import') $('#file').click();
+  else if (a === 'reset' && confirm('Reset everything to the default data in this file?')) { state = JSON.parse(JSON.stringify(base)); save(); renderAll(); toast('Reset'); }
+});
+function addProject() {
+  const g = n => $('#pForm [name=' + n + ']').value.trim(), title = g('title');
+  if (!title) return toast('Add a title first');
+  state.projects.unshift({ id: uid(), title, cat: g('cat'), url: g('url'), v1: g('v1'), v2: g('v2'), tags: g('tags').split(',').map(x => x.trim()).filter(Boolean), notes: g('notes') });
+  ['title', 'url', 'notes', 'v1', 'v2'].forEach(n => $('#pForm [name=' + n + ']').value = '');
+  commit('add project: ' + title);
+}
+$('#file').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d.version || !Array.isArray(d.projects) || !Array.isArray(d.categories) || !Array.isArray(d.commits)) throw 0;
+      state = { consoleHash: '', profile: SEED.profile, ...d, profile: { ...SEED.profile, ...(d.profile || {}) } };
+      save(); renderAll(); toast('Imported v' + state.version);
+    } catch (err) { toast('Invalid JSON file'); }
+    e.target.value = '';
+  };
+  r.readAsText(file);
+});
+function sendInq() {
+  const g = n => $('#inq [name=' + n + ']').value.trim();
+  if (!g('n') || !g('e') || !g('m')) return toast('Fill in name, email, and details');
+  const body = `Name: ${g('n')}\nEmail: ${g('e')}\nType: ${g('t')}\n\n${g('m')}`;
+  location.href = `mailto:${state.profile.email}?subject=${encodeURIComponent('Edit inquiry: ' + g('t'))}&body=${encodeURIComponent(body)}`;
+}
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'e') { e.preventDefault(); toggleConsole(); }
+  if (e.key === 'Escape') { closeModal(); $('#drawer').classList.add('translate-x-full'); $('#gate').classList.add('hidden'); }
+});
+
+state = load(); renderAll(); initFx();
+/* hosted data.json (optional) overrides the built-in SEED when it is newer */
+(typeof fetch === 'function' ? fetch('data.json', { cache: 'no-cache' }) : Promise.reject()).then(r => r.ok ? r.json() : null).then(d => {
+  if (d && d.version && Array.isArray(d.projects) && Array.isArray(d.categories) && Array.isArray(d.commits)) {
+    base = { ...SEED, ...d, profile: { ...SEED.profile, ...(d.profile || {}) } };
+    state = load(); renderAll();
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>

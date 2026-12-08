@@ -1,0 +1,63 @@
+{
+  "version": "1.0.0",
+  "consoleHash": "22ad63ea1f20bade79d758a33f9301f8f624a92837516bef5f457f00a1cf9a13",
+  "profile": {
+    "email": "hello@example.com",
+    "showreel": "",
+    "tiktok": "https://www.tiktok.com/@nullsignal.editz",
+    "fiverr": "https://www.fiverr.com/nulleditz"
+  },
+  "categories": [
+    "Kinetic Typography",
+    "Commercial/Promo",
+    "Stylized Edits"
+  ],
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Neon Type: Kinetic Reel",
+      "cat": "Kinetic Typography",
+      "url": "https://www.tiktok.com/@null.editz7/video/7615341709651610898?is_from_webapp=1&sender_device=pc",
+      "v1": "",
+      "v2": "",
+      "tags": [
+        "After Effects",
+        "Premiere Pro"
+      ],
+      "notes": "Sample entry. Replace it from the Editor Console.\nBeat-synced type with a camera rig in After Effects."
+    },
+    {
+      "id": "p2",
+      "title": "Product Drop: 30s Promo",
+      "cat": "Commercial/Promo",
+      "url": "",
+      "v1": "",
+      "v2": "",
+      "tags": [
+        "Premiere Pro"
+      ],
+      "notes": "Sample entry. Tight pacing, punch-ins on the beat, color matched across clips."
+    },
+    {
+      "id": "p3",
+      "title": "Phonk Hype Edit",
+      "cat": "Stylized Edits",
+      "url": "",
+      "v1": "",
+      "v2": "",
+      "tags": [
+        "After Effects",
+        "Premiere Pro"
+      ],
+      "notes": "Sample entry. Glitch transitions, speed ramps, and a classified-file overlay look."
+    }
+  ],
+  "commits": [
+    {
+      "v": "1.0.0",
+      "type": "add",
+      "msg": "initial release: site shell, 3 categories, sample projects",
+      "ts": "2026-12-08T00:00:00Z"
+    }
+  ]
+}
